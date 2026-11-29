@@ -18,7 +18,7 @@
    ========================= */
 
 .swal2-icon {
-    background-color: var(--azul-claro);
+    background-color: var(--azul-claro) !important;
     border: none !important;
     margin-bottom: 2rem;
 }
@@ -39,7 +39,7 @@
 
 
 /* =========================
-   INFORMAÇÃO - !
+   INFORMAÇÃO - i
    ========================= */
 
 .swal2-icon.swal2-info {
@@ -54,7 +54,6 @@
 
 .swal2-icon.swal2-success {
     color: white !important;
-    background-color: var(--azul-claro) !important;
     border: none !important;
 }
 
@@ -68,8 +67,12 @@
     border-color: rgba(255, 255, 255, 0.3) !important;
 }
 
-.swal2-icon.swal2-success [class^="swal2-success-circular-line"] {
-    background-color: transparent !important;
+/* Remove os elementos auxiliares da animação circular */
+
+.swal2-icon.swal2-success .swal2-success-circular-line-left,
+.swal2-icon.swal2-success .swal2-success-circular-line-right,
+.swal2-icon.swal2-success .swal2-success-fix {
+    display: none !important;
 }
 
 
@@ -92,6 +95,7 @@
     font-weight: 800 !important;
 }
 
+
 /* =========================
    TÍTULO
    ========================= */
@@ -110,7 +114,7 @@
    ========================= */
 
 .swal2-html-container {
-      color: #0C0C0C !important;
+    color: #0C0C0C !important;
     font-size: 1.2rem !important;
     width: min(90%, 30rem) !important;
     max-width: 30rem !important;
@@ -142,7 +146,7 @@
    ========================= */
 
 .swal2-confirm:hover {
-    background: var(--azul-escuro) ;
+    background: var(--azul-escuro);
     transform: scale(1.05);
     transition: transform 0.4s cubic-bezier(0.3, 1, 0.8, 1);
 }
@@ -156,25 +160,27 @@
     transform: translate3d(100%, 0, 0);
 }
 
+
 /* =========================
    PADRÃO VERDE
    ========================= */
 
-.meu-icone-verde {
-    background-color: var(--verde-escuro);
+.swal2-icon.meu-icone-verde {
+    background-color: var(--verde-escuro) !important;
 }
 
-.meu-botao-verde {
-    background-color: var(--verde-escuro);
-    color:#0C0C0C;
+.swal2-confirm.meu-botao-verde {
+    background: var(--verde-escuro) !important;
+    color: var(--branco) !important;
 }
 
-.meu-botao-verde:hover {
+.swal2-confirm.meu-botao-verde:hover {
     background: var(--verde-escuro) !important;
 }
 
+
 /* =========================
-   PADRÃO VERDE
+   BOTÕES SALVAR E CANCELAR
    ========================= */
 
 .btn-salvar,
@@ -190,12 +196,10 @@
 }
 
 .btn-salvar:hover {
-  background-color: var(--verde-claro) !important;
-  color: #000 !important;
+    background-color: var(--verde-claro) !important;
+    color: #000 !important;
 }
 
 .btn-cancelar:hover {
-  background-color: #000 !important;
-  
+    background-color: #000 !important;
 }
-

@@ -2,6 +2,7 @@ import { FaPen } from "react-icons/fa";
 import { useAuth } from "../hooks/useAuth";
 import LogoBranco from "../assets/Icons/logo1Branca.png";
 import "../css/meuPerfil.css";
+import "../css/MinCss/meuPerfilMin.css";
 import "../css/sweetAlert/sweetAlert.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -466,7 +467,7 @@ export function MeuPerfil() {
         <div className="perfil-card">
           <div className="form-group">
             <label>Nome do Usuário:</label>
-            <div className="input-wrapper">
+            <div className="input-wrapper" onClick={() => editarCampo("usu_nome", "nome")}>
               <input
                 type="text"
                 name="nome"
@@ -477,14 +478,13 @@ export function MeuPerfil() {
               <FaPen
                 className="icone-caneta"
                 style={{ cursor: "pointer" }}
-                onClick={() => editarCampo("usu_nome", "nome")}
               />
             </div>
           </div>
 
           <div className="form-group">
             <label>Descrição:</label>
-            <div className="input-wrapper">
+            <div className="input-wrapper" onClick={() => editarCampo("usu_descricao", "Descrição")}>
               <input
                 type="text"
                 name="descricao"
@@ -495,27 +495,24 @@ export function MeuPerfil() {
               <FaPen
                 className="icone-caneta"
                 style={{ cursor: "pointer" }}
-                onClick={() => editarCampo("usu_descricao", "Descrição")}
               />
             </div>
           </div>
 
           <div className="form-group">
             <label>Data de Nascimento:</label>
-            <div className="input-wrapper">
+            <div className="input-wrapper" onClick={() => editarCampo("usu_data_nasc", "dataNascimento", "date")}>
               <input
                 id="dataNascimento-meuperfil"
                 type="date"
                 name="dataNascimento"
                 value={perfilusu?.usu_data_nasc?.slice(0, 10) ?? ""}
                 readOnly
+                required
               />
               <FaPen
                 className="icone-caneta"
                 style={{ cursor: "pointer" }}
-                onClick={() =>
-                  editarCampo("usu_data_nasc", "dataNascimento", "date")
-                }
               />
             </div>
           </div>
@@ -537,7 +534,7 @@ export function MeuPerfil() {
 
           <div className="form-group">
             <label>Número de Telefone:</label>
-            <div className="input-wrapper">
+            <div className="input-wrapper"  onClick={() => editarCampo("usu_telefone", "telefone")}>
               <input
                 type="tel"
                 name="telefone"
@@ -549,14 +546,13 @@ export function MeuPerfil() {
               <FaPen
                 className="icone-caneta"
                 style={{ cursor: "pointer" }}
-                onClick={() => editarCampo("usu_telefone", "telefone")}
               />
             </div>
           </div>
 
           <div className="form-group">
             <label>E-mail:</label>
-            <div className="input-wrapper">
+            <div className="input-wrapper" onClick={() => editarCampo("usu_email", "email")}>
               <input
                 type="email"
                 name="email"
@@ -564,12 +560,16 @@ export function MeuPerfil() {
                 value={perfilusu?.usu_email ?? ""}
                 readOnly
               />
+              <FaPen
+                className="icone-caneta"
+                style={{ cursor: "pointer" }}
+              />
             </div>
           </div>
 
           <div className="form-group">
             <label>Senha:</label>
-            <div className="input-wrapper">
+            <div className="input-wrapper" onClick={editarSenha}>
               <input
                 type="password"
                 name="senha"
@@ -579,7 +579,6 @@ export function MeuPerfil() {
               <FaPen
                 className="icone-caneta"
                 style={{ cursor: "pointer" }}
-                onClick={editarSenha}
               />
             </div>
           </div>
