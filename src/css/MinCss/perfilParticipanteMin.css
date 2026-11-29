@@ -2,7 +2,18 @@
 @media (min-width: 1440px) {
 
     .perfil-participante-container {
-        --largura-conteudo: min(80%, 75rem);
+        --largura-conteudo: min(90%, 85rem);
+        zoom: 1.1;
+    }
+
+    .btn-editar-perfil-participante {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    .btn-editar-perfil-participante svg {
+        width: 50%;
+        height: 50%;
     }
 }
 
@@ -16,6 +27,11 @@
     .participante-feedback-card {
         min-height: 13rem;
     }
+
+    .btn-editar-perfil-participante {
+        width: clamp(2.5rem, 4.5vw, 2.8rem);
+        height: clamp(2.5rem, 4.5vw, 2.8rem);
+    }
 }
 
 /* <= 980px: 2 divisões por vez (igual ao TSX) */
@@ -28,6 +44,20 @@
 
 /* <= 768px: 1 avaliação por vez (igual ao TSX) */
 @media (max-width: 768px) {
+
+    .cabecalho-participante:has(.btn-editar-perfil-participante) {
+        gap: clamp(0.75rem, 2vw, 1.5rem);
+    }
+
+    .btn-editar-perfil-participante {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .btn-editar-perfil-participante svg {
+        width: 35%;
+        height: 35%;
+    }
 
     .textos-avaliacao h2 {
         display: none;
@@ -157,6 +187,20 @@
         padding-bottom: 3rem;
     }
 
+    .cabecalho-participante:has(.btn-editar-perfil-participante) {
+        gap: 0.75rem;
+    }
+
+    .btn-editar-perfil-participante {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .btn-editar-perfil-participante svg {
+        width: 35%;
+        height: 35%;
+    }
+
     .participante-divisao-slide {
         width: 100%;
     }
@@ -193,6 +237,24 @@
 
     .cabecalho-participante {
         gap: 0.75rem;
+    }
+
+    .cabecalho-participante:has(.btn-editar-perfil-participante) {
+        gap: 0.5rem;
+    }
+
+    .btn-editar-perfil-participante {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    .btn-editar-perfil-participante svg {
+        width: 35%;
+        height: 35%;
+    }
+
+    .cabecalho-participante:has(.btn-editar-perfil-participante) .estrela {
+        font-size: 1rem;
     }
 
     .participante-divisao-card {

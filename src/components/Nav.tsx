@@ -169,7 +169,8 @@ export function Nav() {
           )}
           <h3>{displayName}</h3>
         </div>
-        <Link to="/meuperfil" onClick={() => setUserMenuOpen(false)}>
+        <Link to={`/perfilparticipante/${user?.dbId ?? user?.id}`}
+          onClick={() => setUserMenuOpen(false)}>
           Meu Perfil
         </Link>
         <Link to="/meusgrupos" onClick={() => setUserMenuOpen(false)}>

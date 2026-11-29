@@ -12,9 +12,13 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { IoMdStar } from "react-icons/io";
 import { FaCircleCheck,FaChevronLeft,FaChevronRight,FaPlay,FaCar,FaHouseUser,FaLock } from "react-icons/fa6";
-import { FaEllipsisH } from "react-icons/fa";
+import { FaEllipsisH, FaPen } from "react-icons/fa";
 import { IoCloseSharp } from "react-icons/io5";
 import BtnClose from "../components/btnClose";
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3344"
+).replace(/\/$/, "");
 
 interface Feedback {
   id: number;
@@ -103,10 +107,17 @@ const navigate = useNavigate();
 
 const displayName = nomePerfil;
 
-const usuarioLogadoId = String(user?.id);
-const perfilUsuarioId = String(id ?? user?.id);
+const usuarioLogadoId = String(user?.dbId ?? user?.id ?? "");
+const perfilUsuarioId = String(id ?? usuarioLogadoId);
 
-const podeAvaliar = usuarioLogadoId !== perfilUsuarioId;
+const proprioPerfil =
+    usuarioLogadoId !== "" &&
+    usuarioLogadoId === perfilUsuarioId;
+
+const podeAvaliar =
+  usuarioLogadoId !== "" &&
+  perfilUsuarioId !== "" &&
+  !proprioPerfil;
 
 const [mediaAvaliacoes, setMediaAvaliacoes] = useState(0);
 
@@ -197,7 +208,7 @@ if (!perfilUsuarioId) return;
   try {
     // DADOS DO USUÁRIO
     const usuarioResponse = await fetch(
-      `https://divide-aqui-backend.vercel.app/usuario/${perfilUsuarioId}`
+      `${API_BASE_URL}/usuario/${perfilUsuarioId}`
     );
 
     if (!usuarioResponse.ok) {
@@ -212,7 +223,7 @@ if (!perfilUsuarioId) return;
 
     // GRUPOS
     const gruposResponse = await fetch(
-      `https://divide-aqui-backend.vercel.app/grupos`
+      `${API_BASE_URL}/grupos`
     );
 
     if (!gruposResponse.ok) {
@@ -393,7 +404,7 @@ if (!perfilUsuarioId) return;
     const token = localStorage.getItem("token");
 
     const response = await fetch(
-      `https://divide-aqui-backend.vercel.app/avaliacoes/${perfilUsuarioId}`,
+      `${API_BASE_URL}/avaliacoes/${perfilUsuarioId}`,
       {
         method: "GET",
         headers: {
@@ -450,7 +461,7 @@ if (!perfilUsuarioId) return;
       localStorage.getItem("token");
 
     const response = await fetch(
-      `https://divide-aqui-backend.vercel.app/avaliacoes/${perfilUsuarioId}/media`,
+      `${API_BASE_URL}/avaliacoes/${perfilUsuarioId}/media`,
       {
         method: "GET",
         headers: {
@@ -627,7 +638,7 @@ try {
   ava_avaliado: Number(perfilUsuarioId),
   };
 
-  const response = await fetch("https://divide-aqui-backend.vercel.app/avaliacoes",{
+  const response = await fetch(`${API_BASE_URL}/avaliacoes`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json",
       },
@@ -682,7 +693,7 @@ try {
   setCurrentIndex(0);
 
   // Atualiza a média
-  const mediaResponse = await fetch( `https://divide-aqui-backend.vercel.app/avaliacoes/${perfilUsuarioId}/media`,{
+  const mediaResponse = await fetch( `${API_BASE_URL}/avaliacoes/${perfilUsuarioId}/media`,{
       headers: { Authorization: `Bearer ${token}`,},
     }
   );
@@ -762,6 +773,19 @@ return (
 
           <h1 className="nome-usuario">{displayName}</h1>
         </div>
+
+        {/* EDITAR PRÓPRIO PERFIL */}
+        {proprioPerfil && (
+          <button
+            type="button"
+            className="btn-editar-perfil-participante"
+            onClick={() => navigate("/meuperfil")}
+            title="Editar meu perfil"
+            aria-label="Editar meu perfil"
+          >
+            <FaPen className="btnCaneta"/>
+          </button>
+        )}
       </div>
 
       {fotoZoom && fotoPerfil && (

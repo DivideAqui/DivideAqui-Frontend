@@ -11,6 +11,18 @@
     padding-top: calc(var(--fundo-altura) - (var(--avatar) / 2));
 }
 
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(250px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .perfil-participante-fundo {
     position: absolute;
     top: 0;
@@ -32,12 +44,13 @@
     position: relative;
     z-index: 10;
     width: var(--largura-conteudo);
-    margin: 0 auto;      /* sem margem superior */
+    margin: 0 auto;    
     padding-top: 0;
     display: flex;
     align-items: flex-start;
     gap: clamp(1rem, 4vw, 4rem);
     box-sizing: border-box;
+    animation: aparecer 1s ease-out both;
 }
 
 .foto-participante {
@@ -46,7 +59,7 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    margin-top: 0;   /* sem margem negativa */
+    margin-top: 0;  
 }
 
 .foto-participante-button {
@@ -89,7 +102,6 @@
     z-index: 2;
 }
 
-/* ZOOM DA FOTO */
 .foto-dialog-overlay {
     position: fixed;
     inset: 0;
@@ -173,6 +185,31 @@
     line-height: 1.2;
 }
 
+/* BOTÃO EDITAR PERFIL */
+
+.btn-editar-perfil-participante {
+    width: clamp(2.5rem, 4.5vw, 3rem);
+    height: clamp(2.5rem, 4.5vw, 3rem);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(0.9rem, 1.5vw, 1.3rem);
+    border-radius: 50%;
+    background-color: var(--azul-claro);
+    color: var(--branco);
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    margin-left: auto;
+    margin-top: calc(var(--avatar) / 1.5 + 0.5rem);
+}
+
+.btn-editar-perfil-participante:hover {
+    background-color: var(--azul-escuro);
+    transform: scale(1.05);
+}
+
 /* ESTRELAS */
 .estrelas {
     display: flex;
@@ -196,6 +233,7 @@
     margin-left: auto;
     margin-right: auto;
     z-index: 1;
+    animation: aparecer 2s ease-out both;
 }
 
 /* DESCRIÇÃO */

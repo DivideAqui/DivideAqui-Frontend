@@ -29,6 +29,7 @@ export function MeuPerfil() {
   const navigate = useNavigate();
 
   const { user, updateUserPicture } = useAuth();
+  const usuarioLogadoId = user?.dbId ?? user?.id;
 
   const authHeaders = () => {
     const token = obterToken((user as any)?.token);
@@ -46,23 +47,43 @@ export function MeuPerfil() {
   const regexTelefone = /^\(\d{2}\)\s\d{5}-\d{4}$/;
 
   useEffect(() => {
-    console.log("user:", user);
-    if (!user?.id) return;
+  if (!usuarioLogadoId) return;
 
-    const buscarUsu = async () => {
-      try {
-        const resposta = await fetch(`${API_BASE_URL}/usuario/${user.id}`);
-        console.log("status:", resposta.status);
-        const usu_prf = await resposta.json();
-        console.log("dados:", usu_prf);
-        setPerfilusu(usu_prf);
-      } catch (erro) {
-        console.error("Erro ao buscar usuário:", erro);
+  let cancelado = false;
+
+  const buscarUsu = async () => {
+    try {
+      const token = obterToken(user?.token);
+
+      const resposta = await fetch(
+        `${API_BASE_URL}/usuario/${usuarioLogadoId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!resposta.ok) {
+        throw new Error("Erro ao buscar dados do usuário.");
       }
-    };
 
-    buscarUsu();
-  }, [user?.id]);
+      const usu_prf = await resposta.json();
+
+      if (!cancelado) {
+        setPerfilusu(usu_prf);
+      }
+    } catch (erro) {
+      console.error("Erro ao buscar usuário:", erro);
+    }
+  };
+
+  buscarUsu();
+
+  return () => {
+    cancelado = true;
+  };
+}, [usuarioLogadoId, user?.token]);
 
   const formatDisplayName = (name?: string) => {
     const parts = name?.trim().split(/\s+/).filter(Boolean) ?? [];
@@ -78,7 +99,7 @@ export function MeuPerfil() {
     label: string,
     tipo: "text" | "email" | "tel" | "date" = "text",
   ) => {
-    if (!user?.id) return;
+    if (!usuarioLogadoId) return;
 
     const valorAtual = perfilusu?.[campo] ?? "";
     const valorInicial =
@@ -111,7 +132,7 @@ export function MeuPerfil() {
       preConfirm: async (valor) => {
         try {
           const resposta = await fetch(
-            `${API_BASE_URL}/usuarioatualizar/${user.id}`,
+            `${API_BASE_URL}/usuarioatualizar/${usuarioLogadoId}`,
             {
               method: "PATCH",
               headers: authHeaders(),
@@ -141,7 +162,7 @@ export function MeuPerfil() {
     }
   };
   const criarPrimeiraSenha = async () => {
-    if (!user?.id) return;
+    if (!usuarioLogadoId) return;
 
     const result = await Swal.fire({
       title: "Criar sua senha",
@@ -185,7 +206,7 @@ export function MeuPerfil() {
 
         try {
           const resposta = await fetch(
-            `${API_BASE_URL}/usuarioatualizar/${user.id}`,
+            `${API_BASE_URL}/usuarioatualizar/${usuarioLogadoId}`,
             {
               method: "PATCH",
               headers: authHeaders(),
@@ -216,7 +237,7 @@ export function MeuPerfil() {
   };
 
   const editarSenha = async () => {
-    if (!user?.id) return;
+    if (!usuarioLogadoId) return;
 
     // Contas criadas via Google não têm senha: abre o fluxo de "primeira senha",
     // que não pede a senha atual (ela não existe ainda).
@@ -273,7 +294,7 @@ export function MeuPerfil() {
         try {
           // 1) confere a senha atual
           const comparar = await fetch(
-            `${API_BASE_URL}/senhaCompare/${user.id}`,
+            `${API_BASE_URL}/senhaCompare/${usuarioLogadoId}`,
             {
               method: "POST",
               headers: authHeaders(),
@@ -287,7 +308,7 @@ export function MeuPerfil() {
 
           // 2) troca pela nova
           const resposta = await fetch(
-            `${API_BASE_URL}/usuarioatualizar/${user.id}`,
+            `${API_BASE_URL}/usuarioatualizar/${usuarioLogadoId}`,
             {
               method: "PATCH",
               headers: authHeaders(),
@@ -340,7 +361,7 @@ export function MeuPerfil() {
         return;
       }
 
-      if (!user?.id) {
+      if (!usuarioLogadoId) {
         throw new Error("Usuário não identificado.");
       }
 
@@ -371,7 +392,7 @@ export function MeuPerfil() {
   
 
       const resposta = await fetch(
-        `${API_BASE_URL}/usuarioatualizar/${user.id}`,
+        `${API_BASE_URL}/usuarioatualizar/${usuarioLogadoId}`,
         {
           method: "PATCH",
           headers: authHeaders(),
@@ -426,13 +447,19 @@ export function MeuPerfil() {
       <header className="perfil-header">
         <div className="perfil-header-top">
           <img src={LogoBranco} className="logobranco" alt="Logo DivideAqui" />
-          <BtnClose onClick={() => navigate("/home")} />
+          <BtnClose onClick={() => {
+              if (usuarioLogadoId) { navigate(`/perfilparticipante/${usuarioLogadoId}`, {
+                  replace: true,
+                });
+              }
+            }}
+          />
         </div>
 
         <p className="ola-usuario">
           Olá,{" "}
           <span className="nome-usuario-color">
-            {formatDisplayName(user?.name) ?? "Nome Usuário"}
+            {formatDisplayName(perfilusu?.usu_nome || user?.name)}
           </span>
           !
         </p>

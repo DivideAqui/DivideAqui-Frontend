@@ -28,6 +28,18 @@ svg {
   font-family: var(--fonte-texto);
 }
 
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(250px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 /* HEADER */
 
 .perfil-header {
@@ -85,6 +97,7 @@ svg {
   font-family: var(--fonte-titulo);
   max-width: 95%;
   overflow-wrap: anywhere;
+  animation: aparecer 1s ease-out both;
 }
 
 .nome-usuario-color {
@@ -171,6 +184,7 @@ svg {
   flex-direction: column;
   gap: clamp(16px, 2.5vw, 22px);
   animation: fadeSlideUp 0.5s ease-out 0.2s both;
+  animation: aparecer 1s ease-out both;
 }
 
 .form-group {
