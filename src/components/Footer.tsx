@@ -38,6 +38,7 @@ export function Footer() {
                                 <a href="#homeSobre" className="linkFooter">Sobre</a>
                                 <a href="#homeFeedbacks" className="linkFooter">Feedbacks</a>
                                 <a href="#homeComoFunciona" className="linkFooter">Como Funciona</a>
+                                <a href="#homePagamento" className="linkFooter">Pagamento</a>
                             </>
                         )}
                     </article>

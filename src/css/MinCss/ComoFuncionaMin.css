@@ -45,14 +45,23 @@
   }
 
   .sctComoFunciona {
-    font-size: clamp(16px, 2.4vw, 26px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
     justify-content: center;
+    justify-items: center;
+    font-size: clamp(16px, 2.4vw, 26px);
   }
 
   .comoFuncionaConteudo {
-    flex: 1 1 100%;
-    max-width: 30em;       
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    max-width: 30em;
+    min-width: 0;
+    justify-self: center;
     align-items: center;
+    padding-bottom: 0;
   }
 
   .DivTexto {
@@ -72,15 +81,14 @@
 
 @media (max-width: 768px) {
   .sctComoFunciona {
-    font-size: clamp(16px, 2.8vw, 24px); 
+    font-size: clamp(16px, 2.8vw, 24px);
     justify-content: center;
     padding-bottom: 2em;
   }
 
   .comoFuncionaConteudo {
-    flex: 1 1 100%;
-    max-width: 28em;    
-    align-items: center;
+    width: 100%;
+    max-width: 28em;
     padding-bottom: 0;
   }
 
@@ -94,5 +102,13 @@
 @media (max-width: 375px) {
  .sctComoFunciona {
     font-size: clamp(11px, 3.4vw, 16px);
+  }
+
+  .ImgPessoa {
+    display: none;
+  }
+  
+  .ComoFuncionaIlustracao {
+    display: none;
   }
 }

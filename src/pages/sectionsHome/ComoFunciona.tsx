@@ -176,8 +176,8 @@ return (
   </div>
 
   <div className="TextoPasso">
-    <h3>Registre as despesas</h3>
-    <p>O líder autoriza participantes a registrar despesas nos grupos.
+    <h3>Crie sua divisão</h3>
+    <p>O líder cria o grupo, escolhe a categoria e define se ele será público ou privado..
     </p>
   </div>
 
@@ -191,8 +191,8 @@ return (
   </div>
 
   <div className="TextoPasso">
-    <h3>Copie os links de pagamento</h3>
-    <p>Cada despesa gera um link para realizar o pagamento pelo seu banco.
+    <h3>Reúna a galera</h3>
+    <p>Compartilhe o grupo para que outras pessoas possam participar e dividir as despesas..
     </p>
   </div>
 
@@ -205,8 +205,8 @@ return (
   </div>
 
   <div className="TextoPasso">
-    <h3>Realize os pagamentos</h3>
-    <p>Em grupos de streaming, envie o valor ao líder.
+    <h3>Tudo sob controle!</h3>
+    <p>Registre as despesas, as acompanhe e receba notificações sobre cobranças pendentes.
     </p>
   </div>
 

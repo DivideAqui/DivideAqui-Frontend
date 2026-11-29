@@ -23,6 +23,7 @@ const homeSections = [
   { id: "homeSobre", label: "Sobre" },
   { id: "homeFeedbacks", label: "Feedbacks" },
   { id: "homeComoFunciona", label: "Como Funciona" },
+  { id: "homePagamento", label: "Pagamento" },
 ];
 
 const formatDisplayName = (name?: string) => {
