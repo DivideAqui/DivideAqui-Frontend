@@ -7,6 +7,7 @@ import {
   FiMoreHorizontal,
   FiLock,
   FiArrowDown,
+  FiArrowUp,
 } from "react-icons/fi";
 import BolinhasBr from "../assets/Imgs/bolinhasBrancas.png";
 import "../css/historico.css";
@@ -35,6 +36,12 @@ const categoryButtons: Array<{ key: CategoryKey | "all"; label: string; icon: Re
   { key: "outros", label: "Outros", icon: <FaEllipsisH /> },
 ];
 
+type DadosStreaming = {
+  str_valor?: string | number | null;
+  str_plano?: string | null;
+  str_telas?: number | null;
+};
+
 type BackendGroup = {
   gru_id: number;
   gru_nome?: string | null;
@@ -62,11 +69,8 @@ type BackendGroup = {
     men_valor?: string | number | null;
   } | null;
 
-  stream?: {
-    str_valor?: string | number | null;
-    str_plano?: string | null;
-    str_telas?: number | null;
-  } | null;
+  // Prisma devolve stream[] (mesmo com gru_id único).
+  stream?: DadosStreaming[] | DadosStreaming | null;
 
   viagem?: {
     via_partida?: string | null;
@@ -100,10 +104,23 @@ type RegistroHistorico = {
   status: "Pago" | "Atrasado" | "Pendente" | string;
 };
 
+type ResumoFinanceiro = {
+  totalSozinho: number;
+  totalCompartilhado: number;
+  economia: number;
+  gruposConsiderados: number;
+  gruposSemValor: number;
+  gruposComDivisaoEstimada: number;
+};
+
 type RespostaHistorico = {
   mensagem: string;
   historico: RegistroHistorico[];
+  resumoFinanceiro?: ResumoFinanceiro;
 };
+
+const obterStreaming = (grupo: BackendGroup): DadosStreaming | null =>
+  Array.isArray(grupo.stream) ? grupo.stream[0] ?? null : grupo.stream ?? null;
 
 const getCategoryKey = (nome?: string | null, icone?: string | null): CategoryKey => {
   const valor = `${icone ?? ""} ${nome ?? ""}`.toLowerCase();
@@ -123,6 +140,203 @@ const formatarBRL = (valor: number) =>
     currency: "BRL",
   }).format(valor);
 
+// Mantém os rótulos compactos como no gráfico original (ex.: 20.000 / 10.000).
+const formatarValorBarra = (valor: number) =>
+  new Intl.NumberFormat("pt-BR", {
+    maximumFractionDigits: 2,
+  }).format(valor);
+
+const resumoValido = (resumo?: ResumoFinanceiro): resumo is ResumoFinanceiro =>
+  Boolean(
+    resumo &&
+    [resumo.totalSozinho, resumo.totalCompartilhado, resumo.economia].every(
+      (valor) => typeof valor === "number" && Number.isFinite(valor) && valor >= 0
+    )
+  );
+
+/**
+ * Exporta um PNG do quadro de economia, com os valores que estão visíveis.
+ * Não depende de bibliotecas externas nem de chamadas adicionais à API.
+ * O PNG tem resolução 2400 × 920 e não inclui o botão de exportar.
+ */
+async function exportarGraficoComoPng(resumo: ResumoFinanceiro | null): Promise<void> {
+  // Garante que o texto use a mesma família de fonte da página, quando carregada.
+  if (document.fonts?.ready) {
+    await document.fonts.ready;
+  }
+
+  const largura = 1200;
+  const altura = 460;
+  const escala = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = largura * escala;
+  canvas.height = altura * escala;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Seu navegador não conseguiu preparar a imagem.");
+  }
+  ctx.scale(escala, escala);
+
+  const fonte = 'Montserrat, Arial, sans-serif';
+  const retanguloArredondado = (
+    x: number, y: number, w: number, h: number, raio: number
+  ) => {
+    const r = Math.min(raio, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  };
+
+  const textoAjustado = (
+    texto: string, x: number, y: number, larguraMaxima: number,
+    tamanhoInicial: number, tamanhoMinimo: number, peso: number, cor: string
+  ) => {
+    let tamanho = tamanhoInicial;
+    do {
+      ctx.font = `${peso} ${tamanho}px ${fonte}`;
+      if (ctx.measureText(texto).width <= larguraMaxima || tamanho <= tamanhoMinimo) break;
+      tamanho -= 1;
+    } while (tamanho > tamanhoMinimo);
+    ctx.fillStyle = cor;
+    ctx.fillText(texto, x, y);
+  };
+
+  // Fundo, formas geométricas e brilho: reproduzem o estilo do painel da página.
+  retanguloArredondado(0, 0, largura, altura, 49);
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = "#07095d";
+  ctx.fillRect(0, 0, largura, altura);
+
+  ctx.fillStyle = "rgba(56, 72, 164, 0.18)";
+  ctx.beginPath();
+  ctx.moveTo(0, 110);
+  ctx.lineTo(230, 0);
+  ctx.lineTo(390, 0);
+  ctx.lineTo(0, 210);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(460, altura);
+  ctx.lineTo(1200, 112);
+  ctx.lineTo(1200, 226);
+  ctx.lineTo(745, altura);
+  ctx.closePath();
+  ctx.fill();
+
+  const brilho = ctx.createLinearGradient(0, 330, 0, altura);
+  brilho.addColorStop(0, "rgba(80, 188, 70, 0)");
+  brilho.addColorStop(0.5, "rgba(61, 148, 63, 0.16)");
+  brilho.addColorStop(1, "rgba(120, 220, 51, 0.48)");
+  ctx.fillStyle = brilho;
+  ctx.fillRect(0, 325, largura, altura - 325);
+
+  ctx.fillStyle = "rgba(213, 219, 255, 0.3)";
+  for (let linha = 0; linha < 5; linha += 1) {
+    for (let coluna = 0; coluna < 4; coluna += 1) {
+      ctx.beginPath();
+      ctx.arc(15 + coluna * 19, 300 + linha * 19, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(1121 + coluna * 19, 30 + linha * 19, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // Coluna à esquerda: economia total informada pela própria API do Histórico.
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  textoAjustado("Você economizou", 105, 163, 480, 37, 26, 700, "#ffffff");
+  const economia = resumo?.economia ?? null;
+  textoAjustado(
+    economia !== null ? formatarBRL(economia) : "Indisponível",
+    105, 238, 490, 59, 30, 800, "#b8ff36"
+  );
+  textoAjustado("Comparando com o valor", 105, 302, 480, 23, 19, 400, "#ffffff");
+  textoAjustado("que você pagaria", 105, 335, 330, 23, 19, 400, "#ffffff");
+  ctx.font = `italic 23px ${fonte}`;
+  ctx.fillStyle = "#ffffff";
+  const textoAnterior = "que você pagaria ";
+  ctx.font = `400 23px ${fonte}`;
+  const larguraAnterior = ctx.measureText(textoAnterior).width;
+  ctx.font = `italic 23px ${fonte}`;
+  ctx.fillText("sozinho.", 105 + larguraAnterior, 335);
+
+  // Gráfico: valores agregados de todos os grupos; a altura é proporcional.
+  const valorSozinho = resumo?.totalSozinho ?? null;
+  const valorEconomizado = resumo?.economia ?? null;
+  const maiorValor = Math.max(valorSozinho ?? 0, valorEconomizado ?? 0);
+  const linhaBase = 379;
+  const alturaMaxima = 240;
+  const larguraBarra = 150;
+  const barras = [
+    { centro: 805, valor: valorSozinho, cor: "#1647ce", legenda: "Pagando sozinho" },
+    { centro: 1020, valor: valorEconomizado, cor: "#adff35", legenda: "Com o DivideAqui" },
+  ];
+
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(680, linhaBase + 0.5);
+  ctx.lineTo(1148, linhaBase + 0.5);
+  ctx.stroke();
+
+  for (const barra of barras) {
+    const alturaBarra = maiorValor > 0 && barra.valor !== null
+      ? (barra.valor / maiorValor) * alturaMaxima
+      : 0;
+    if (alturaBarra > 0) {
+      ctx.fillStyle = barra.cor;
+      ctx.fillRect(barra.centro - larguraBarra / 2, linhaBase - alturaBarra, larguraBarra, alturaBarra);
+    }
+    ctx.textAlign = "center";
+    const rotulo = barra.valor !== null ? formatarValorBarra(barra.valor) : "—";
+    let tamanho = 24;
+    do {
+      ctx.font = `400 ${tamanho}px ${fonte}`;
+      if (ctx.measureText(rotulo).width <= 190 || tamanho <= 14) break;
+      tamanho -= 1;
+    } while (tamanho > 14);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(rotulo, barra.centro, linhaBase - alturaBarra - 14);
+    ctx.font = `400 18px ${fonte}`;
+    ctx.fillText(barra.legenda, barra.centro, 414);
+  }
+
+  // Faz o download no computador ou no navegador do celular.
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (arquivo) => arquivo ? resolve(arquivo) : reject(new Error("Falha ao gerar PNG.")),
+      "image/png"
+    );
+  });
+  const url = URL.createObjectURL(blob);
+  const data = new Date();
+  const dataArquivo = [
+    data.getFullYear(),
+    String(data.getMonth() + 1).padStart(2, "0"),
+    String(data.getDate()).padStart(2, "0"),
+  ].join("-");
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `divideaqui-grafico-historico-${dataArquivo}.png`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
 export function Historico() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
@@ -132,8 +346,11 @@ export function Historico() {
   const [erro, setErro] = useState("");
 
   const [historico, setHistorico] = useState<RegistroHistorico[]>([]);
+  const [resumoFinanceiro, setResumoFinanceiro] = useState<ResumoFinanceiro | null>(null);
   const [historicoCarregando, setHistoricoCarregando] = useState(true);
   const [historicoErro, setHistoricoErro] = useState("");
+  const [historicoExpandido, setHistoricoExpandido] = useState(false);
+  const LIMITE_HISTORICO_INICIAL = 5;
 
   const navigate = useNavigate();
 
@@ -227,10 +444,13 @@ const obterNomeLider = (grupo: BackendGroup) =>
   async function buscarHistorico() {
     if (!user?.token) {
       setHistoricoErro("Você precisa estar autenticado para ver o histórico.");
+      setHistorico([]);
+      setResumoFinanceiro(null);
       setHistoricoCarregando(false);
       return;
     }
 
+    setResumoFinanceiro(null);
     setHistoricoCarregando(true);
     setHistoricoErro("");
 
@@ -252,6 +472,9 @@ const obterNomeLider = (grupo: BackendGroup) =>
         setHistorico(
           Array.isArray(dados.historico) ? dados.historico : []
         );
+        setResumoFinanceiro(
+          resumoValido(dados.resumoFinanceiro) ? dados.resumoFinanceiro : null
+        );
       }
     } catch (error) {
       if (ativo) {
@@ -261,6 +484,7 @@ const obterNomeLider = (grupo: BackendGroup) =>
             : "Erro ao carregar o histórico financeiro."
         );
         setHistorico([]);
+        setResumoFinanceiro(null);
       }
     } finally {
       if (ativo) {
@@ -300,6 +524,18 @@ const obterNomeLider = (grupo: BackendGroup) =>
     return activeCategory === "all" || categoria === activeCategory;
   });
 
+  // O gráfico vem da API /historico e não depende do filtro de categorias.
+  const totalSozinho = resumoFinanceiro?.totalSozinho ?? 0;
+  const totalEconomizado = resumoFinanceiro?.economia ?? 0;
+  const maiorValor = Math.max(totalSozinho, totalEconomizado);
+  const alturaBarra = (valor: number) =>
+    maiorValor > 0 ? `${(valor / maiorValor) * 78}%` : "0%";
+  const rotuloGrafico = (valor: number) =>
+    resumoFinanceiro ? formatarValorBarra(valor) : "—";
+  const valorEconomiaTexto = resumoFinanceiro
+    ? formatarBRL(totalEconomizado)
+    : historicoCarregando ? "—" : "Indisponível";
+
    if (carregando) {
     return <LoadingScreen forcar />;
   }
@@ -317,7 +553,11 @@ const obterNomeLider = (grupo: BackendGroup) =>
               <p className="p-infograf">
                 <span className="txt-infograf">Você economizou</span>
                 <br />
-                <span className="txt-verde">R$10.000</span>
+                <span
+                  className="txt-verde"
+                  title="Economia estimada com base nos custos dos grupos e na divisão entre seus participantes."
+                  aria-live="polite"
+                >{valorEconomiaTexto}</span>
                 <br />
                 <span className="txt-infograf3">
                   Comparando com o valor<br />
@@ -326,24 +566,50 @@ const obterNomeLider = (grupo: BackendGroup) =>
               </p>
             </div>
 
-            <div className="grafico-comparativo" aria-label="Comparação entre pagar sozinho e dividir: 20 mil contra 10 mil reais">
+            <div
+              className="grafico-comparativo"
+              role="img"
+              aria-label={resumoFinanceiro
+                ? `Soma dos grupos: ${formatarBRL(totalSozinho)} pagando sozinho e ${formatarBRL(totalEconomizado)} de economia estimada com o DivideAqui.`
+                : "Resumo financeiro indisponível no momento."}
+            >
               <div className="grafico-area">
                 <div className="grafico-item">
-                  <span className="grafico-valor">20.000</span>
-                  <div className="grafico-barra barra-azul" />
+                  <span className="grafico-valor" title={resumoFinanceiro ? formatarBRL(totalSozinho) : undefined}>
+                    {rotuloGrafico(totalSozinho)}
+                  </span>
+                  <div
+                    className="grafico-barra barra-azul"
+                    style={{ height: alturaBarra(totalSozinho) }}
+                  />
                 </div>
                 <div className="grafico-item">
-                  <span className="grafico-valor">10.000</span>
-                  <div className="grafico-barra barra-verde" />
+                  <span className="grafico-valor" title={resumoFinanceiro ? formatarBRL(totalEconomizado) : undefined}>
+                    {rotuloGrafico(totalEconomizado)}
+                  </span>
+                  <div
+                    className="grafico-barra barra-verde"
+                    style={{ height: alturaBarra(totalEconomizado) }}
+                  />
                 </div>
               </div>
               <div className="grafico-legendas">
                 <span>Pagando sozinho</span>
-                <span>Com o <i>DivideAqui</i></span>
+                <span>Com o DivideAqui</span>
               </div>
             </div>
 
-            <button type="button" className="btn-upload" aria-label="Compartilhar resultado">
+            <button
+              type="button"
+              className="btn-upload"
+              aria-label="Baixar imagem do gráfico em PNG"
+              onClick={() => {
+                void exportarGraficoComoPng(resumoFinanceiro).catch((erro) => {
+                  console.error("Erro ao exportar gráfico:", erro);
+                  window.alert("Não foi possível baixar o gráfico. Tente novamente.");
+                });
+              }}
+            >
               <FiUpload className="icon-upload" />
             </button>
           </div>
@@ -397,8 +663,9 @@ const obterNomeLider = (grupo: BackendGroup) =>
               const categoria = getCategoryKey(grupo.categoria?.cat_nome, grupo.gru_icone);
               const participantes = grupo.participacoes ?? [];
               const quantidadeParticipantes = grupo._count?.participacoes ?? participantes.length;
+              const streaming = obterStreaming(grupo);
 
-              const capacidade = grupo.stream?.str_telas ?? grupo.gru_num_vagas ?? grupo.gru_num_part ?? quantidadeParticipantes;
+              const capacidade = streaming?.str_telas ?? grupo.gru_num_vagas ?? grupo.gru_num_part ?? quantidadeParticipantes;
               const vagasDisponiveis = Math.max(0, capacidade - quantidadeParticipantes);
 
               const valorItens = (grupo.item ?? []).reduce(
@@ -406,8 +673,8 @@ const obterNomeLider = (grupo: BackendGroup) =>
                 0
               );
 
-              const valorStreaming = grupo.stream?.str_valor != null
-                ? Number(grupo.stream.str_valor)
+              const valorStreaming = streaming?.str_valor != null
+                ? Number(streaming.str_valor)
                 : null;
 
               const valorMensalidade = grupo.mensalidade?.men_valor != null
@@ -555,10 +822,11 @@ const obterNomeLider = (grupo: BackendGroup) =>
 
     const participantes = grupo.participacoes ?? [];
     const quantidade = grupo._count?.participacoes ?? participantes.length;
+    const streaming = obterStreaming(grupo);
 
     const valorStreaming =
-      grupo.stream?.str_valor != null
-        ? Number(grupo.stream.str_valor)
+      streaming?.str_valor != null
+        ? Number(streaming.str_valor)
         : null;
 
     const valorMensalidade =
@@ -580,7 +848,7 @@ const obterNomeLider = (grupo: BackendGroup) =>
         : valorTotal;
 
     const capacidade =
-      grupo.stream?.str_telas ??
+      streaming?.str_telas ??
       grupo.gru_num_vagas ??
       grupo.gru_num_part ??
       quantidade;
@@ -620,7 +888,7 @@ const obterNomeLider = (grupo: BackendGroup) =>
             <>
               <p>
                 <strong>Plano:</strong>{" "}
-                {grupo.stream?.str_plano || "Não informado"}
+                {streaming?.str_plano || "Não informado"}
               </p>
 
               <p>
@@ -731,7 +999,7 @@ const obterNomeLider = (grupo: BackendGroup) =>
     </tr>
   </thead>
 
-  <tbody>
+  <tbody id="historico-registros">
     {historicoCarregando ? (
       <tr>
         <td colSpan={5}>Carregando histórico financeiro...</td>
@@ -747,19 +1015,27 @@ const obterNomeLider = (grupo: BackendGroup) =>
         </td>
       </tr>
     ) : (
-      historico.map((registro, index) => (
+      (historicoExpandido ? historico : historico.slice(0, LIMITE_HISTORICO_INICIAL)).map((registro, index) => (
         <tr key={`${registro.grupo}-${index}`}>
-          <td>{registro.grupo}</td>
-
           <td>
-            <span className="valor-destaque">
-              {registro.pagamento}
-            </span>
+            <span className="historico-campo-label" aria-hidden="true">Grupo</span>
+            <span className="historico-campo-valor">{registro.grupo}</span>
           </td>
 
-          <td>{registro.dataPagamento}</td>
+          <td>
+            <span className="historico-campo-label" aria-hidden="true">Pagamento</span>
+            <span className="historico-campo-valor valor-destaque">{registro.pagamento}</span>
+          </td>
 
-          <td>{registro.vencimento}</td>
+          <td>
+            <span className="historico-campo-label" aria-hidden="true">Data do pagamento</span>
+            <span className="historico-campo-valor">{registro.dataPagamento}</span>
+          </td>
+
+          <td>
+            <span className="historico-campo-label" aria-hidden="true">Vencimento</span>
+            <span className="historico-campo-valor">{registro.vencimento}</span>
+          </td>
 
           <td
             className={
@@ -770,7 +1046,8 @@ const obterNomeLider = (grupo: BackendGroup) =>
                   : "status-pendente"
             }
           >
-            {registro.status}
+            <span className="historico-campo-label" aria-hidden="true">Status</span>
+            <span className="historico-campo-valor">{registro.status}</span>
           </td>
         </tr>
       ))
@@ -778,16 +1055,27 @@ const obterNomeLider = (grupo: BackendGroup) =>
   </tbody>
 </table>
             {!historicoCarregando && !historicoErro && historico.length > 0 && (
-            <div className="container-seta-tabela">
-              <button
-                type="button"
-                className="btn-seta-tabela"
-                aria-label="Mostrar mais registros"
-              >
-                <FiArrowDown />
-              </button>
-            </div>
-          )}
+              <div className="container-seta-tabela">
+                <button
+                  type="button"
+                  className="btn-seta-tabela"
+                  aria-label={historicoExpandido ? "Recolher registros" : "Expandir lista de registros"}
+                  title={historicoExpandido ? "Recolher registros" : "Expandir lista de registros"}
+                  aria-expanded={historicoExpandido}
+                  aria-controls="historico-registros"
+                  onClick={() => setHistoricoExpandido((anterior) => !anterior)}
+                >
+                  {historicoExpandido ? <FiArrowUp /> : <FiArrowDown />}
+                </button>
+                {historicoExpandido && historico.length <= LIMITE_HISTORICO_INICIAL && (
+                  <span className="historico-lista-feedback" role="status">
+                    {historico.length === 1
+                      ? "O único registro já está visível."
+                      : `Todos os ${historico.length} registros já estão visíveis.`}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </section>
       </main>
