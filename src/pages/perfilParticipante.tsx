@@ -177,9 +177,9 @@ useEffect(() => {
 const handleResize = () => {
 setSlideWidth(window.innerWidth <= 768 ? 100 : 50);
 
-  if (window.innerWidth <= 480) {
+  if (window.innerWidth <= 720) {
     setDivisaoSlideWidth(100);
-  } else if (window.innerWidth <= 980) {
+  } else if (window.innerWidth <= 1100) {
     setDivisaoSlideWidth(50);
   } else {
     setDivisaoSlideWidth(33.333);

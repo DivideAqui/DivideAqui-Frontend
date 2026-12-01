@@ -6,6 +6,7 @@ import { Footer } from "../components/Footer";
 import { SearchInput } from "../components/SearchInput";
 import { DivisionSkeleton } from "../components/DivisionSkeleton";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../components/ui/dialog";
+import { ConviteModal } from "../components/ConviteModal";
 import "../css/divisoes.css";
 import "../css/SearchInput.css";
 import moeda from "../assets/Imgs/moeda.png";
@@ -666,7 +667,11 @@ function VagasLinha({
   );
 }
 
-export function Divisoes() {
+type DivisoesProps = {
+  conviteId?: string;
+};
+
+export function Divisoes({ conviteId }: DivisoesProps = {}) {
   const [selectedItem, setSelectedItem] = useState<CardItem | null>(null);
   const [allGroups, setAllGroups] = useState<BackendGroup[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1229,6 +1234,8 @@ export function Divisoes() {
         </Dialog>
       </main>
       <Footer />
+
+      {conviteId ? <ConviteModal grupoId={conviteId} /> : null}
     </>
   );
 }

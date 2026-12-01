@@ -2,6 +2,10 @@
    SWEET ALERT GLOBAL
    ========================= */
 
+.swal2-container {
+    z-index: 20000 !important;
+}
+
 .swal2-popup {
     background: #F5F5F0 !important;
     border-radius: 4px !important;

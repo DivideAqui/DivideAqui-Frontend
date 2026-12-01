@@ -487,13 +487,16 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 1rem;
+  gap: 0.15rem 1rem;
   min-width: 0;
 }
 
 .vagas-card__price {
   color: var(--azul-escuro);
   flex: 0 0 auto;
+  max-width: 100%;
+  /* Mantém o preço à direita também quando ele desce de linha. */
+  margin-left: auto;
   text-align: right;
   white-space: nowrap;
   font-size: 0.95rem;
@@ -513,13 +516,17 @@ body {
 }
 
 .vagas-card__body h4 {
+  flex: 1 1 auto;
   min-width: 0;
   margin: 0;
   color: var(--azul-escuro);
   font-size: 1rem;
   font-weight: 800;
   line-height: 1.35;
-  overflow-wrap: anywhere;
+  /* Nome muito longo não desce de linha: é cortado com reticências. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .vagas-card__body p {
@@ -608,6 +615,13 @@ body {
   right: 10px;
 }
 
+/* Notebooks e tablets: duas divisões por vez, sem cartões cortados. */
+@media (max-width: 1100px) {
+  .vagas-card {
+    flex-basis: calc((100% - 18px) / 2);
+  }
+}
+
 @media (max-width: 980px) {
   .SctHero {
     height: 52vh;
@@ -615,10 +629,6 @@ body {
 
   .vagas-row__stage {
     padding-inline: 30px;
-  }
-
-  .vagas-card {
-    flex-basis: min(72vw, 360px);
   }
 }
 
@@ -670,7 +680,7 @@ body {
   }
 
   .vagas-row__stage {
-    padding-inline: 30px;
+    padding-inline: 32px;
     gap: 10px;
     box-sizing: border-box;
   }
@@ -720,10 +730,6 @@ body {
   .vagas-card__body h4 {
     font-size: 0.9rem;
     line-height: 1.2;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
   .vagas-card__body p {
@@ -794,84 +800,6 @@ body {
   .vagas-card__body p {
     font-size: 0.7rem;
   }
-}
-.vagas-card__more {
-  position: absolute;
-  right: 18px;
-  bottom: 14px;
-  width: 30px;
-  height: 30px;
-  border: none;
-  border-radius: 50%;
-  background: var(--azul-claro);
-  color: var(--branco);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-.vagas-row--bottom .vagas-card__more {
-  background: var(--verde-escuro);
-  color: var(--branco);
-}
-
-.vagas-row__arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: auto;
-  height: auto;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  color: var(--azul-claro);
-  display: grid;
-  place-items: center;
-  box-shadow: none;
-  cursor: pointer;
-  flex-shrink: 0;
-  z-index: 2;
-  font-size: 2rem;
-  padding: 0;
-  line-height: 1;
-  opacity: 1;
-  transition: transform 220ms ease, color 220ms ease, opacity 220ms ease;
-}
-
-.vagas-row__arrow:hover {
-  transform: translateY(-50%) scale(1.1);
-  color: var(--azul-escuro);
-}
-
-.vagas-row__arrow:active {
-  transform: translateY(-50%) scale(0.92);
-}
-
-.vagas-row__arrow.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-50%) scale(0.84);
-}
-
-.vagas-row__arrow.is-visible {
-  opacity: 1;
-  transform: translateY(-50%) scale(1);
-}
-
-.vagas-row--top .vagas-row__arrow {
-  color: var(--azul-claro);
-}
-
-.vagas-row--bottom .vagas-row__arrow {
-  color: var(--verde-claro);
-}
-
-.vagas-row__arrow--left {
-  left: 10px;
-}
-
-.vagas-row__arrow--right {
-  right: 10px;
 }
 
 .vagas-row__arrow svg {
@@ -1169,12 +1097,6 @@ body {
   background: #dbe4f0;
 }
 
-@media (max-width: 980px) {
-  .vagas-card {
-    flex-basis: calc((100% - 18px) / 2);
-  }
-}
-
 @media (max-width: 640px) {
   .division-dialog__header {
     grid-template-columns: 1fr;
@@ -1290,8 +1212,173 @@ body {
     min-width: 0;
   }
 
+  /* Mantém a seta dentro da calha de 32px, sem cobrir o cartão. */
   .vagas-row__arrow {
-    width: 34px;
-    height: 34px;
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Celulares: o diálogo usa a tela toda sem cortar o botão de ação.
+   A classe dupla vence a regra global de .dialog-content do MinCss. */
+@media (max-width: 640px) {
+  .dialog-overlay {
+    padding: 0.75rem;
+  }
+
+  .dialog-overlay .dialog-content.division-dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 1.5rem);
+    padding: 1.5rem 1.1rem 1.25rem;
+    border-radius: 14px;
+  }
+
+  .division-dialog__header {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 0.9rem;
+    padding-right: 2.2rem;
+  }
+
+  .division-dialog__service-block {
+    justify-content: flex-start;
+    flex-shrink: 0;
+  }
+
+  .division-dialog__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .division-dialog__leader-block {
+    flex: 1;
+    min-width: 0;
+    gap: 0.6rem;
+  }
+
+  .division-dialog__leader-avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .division-dialog__leader-info {
+    min-width: 0;
+  }
+
+  .division-dialog__leader-info strong {
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+
+  .division-dialog__leader-info strong,
+  .division-dialog__leader-info span {
+    overflow-wrap: anywhere;
+  }
+
+  .division-dialog__body {
+    gap: 0.85rem;
+  }
+
+  .division-dialog__title-row {
+    gap: 0.6rem;
+  }
+
+  .division-dialog .dialog-title {
+    font-size: 1.45rem;
+    line-height: 1.2;
+  }
+
+  .division-dialog__price {
+    font-size: 1.15rem;
+  }
+
+  .division-dialog__slots {
+    font-size: 0.85rem;
+  }
+
+  .division-dialog .dialog-description {
+    margin-bottom: 1rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    text-align: left;
+  }
+
+  .division-dialog__stream-details {
+    gap: 0.3rem;
+    padding: 0.7rem 0.8rem;
+  }
+
+  .division-dialog__stream-details p {
+    font-size: 0.9rem;
+  }
+
+  .division-dialog__trip-details {
+    gap: 0.55rem;
+  }
+
+  .division-dialog__trip-details > div:not(.division-dialog__map) {
+    padding: 0.6rem 0.7rem;
+  }
+
+  .division-dialog__distance {
+    font-size: 0.9rem;
+  }
+
+  .division-dialog__map {
+    height: 150px;
+  }
+
+  .division-dialog__action {
+    width: 100%;
+    min-width: 0;
+    margin-top: 0.9rem;
+    padding: 0.8rem 1rem;
+  }
+
+  .division-dialog__close {
+    top: 8px;
+    right: 8px;
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+}
+
+/* Tablets: mapa mais baixo para o conteúdo caber melhor na tela. */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .division-dialog__map {
+    height: min(320px, 36vh);
+  }
+}
+
+/* Telas bem estreitas: mantém logo, foto e nome do líder na mesma linha. */
+@media (max-width: 400px) {
+  .division-dialog__header {
+    gap: 0.65rem;
+    padding-right: 2rem;
+  }
+
+  .division-dialog__icon {
+    width: 48px;
+    height: 48px;
+    font-size: 1.35rem;
+  }
+
+  .division-dialog__leader-block {
+    gap: 0.5rem;
+  }
+
+  .division-dialog__leader-avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .division-dialog__leader-info strong {
+    font-size: 0.9rem;
   }
 }

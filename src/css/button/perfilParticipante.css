@@ -687,13 +687,16 @@
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 1rem;
+    gap: 0.15rem 1rem;
     min-width: 0;
 }
 
 .participante-divisao-card-conteudo-price {
     color: var(--azul-escuro);
     flex: 0 0 auto;
+    max-width: 100%;
+    /* Mantém o preço à direita também quando ele desce de linha. */
+    margin-left: auto;
     text-align: right;
     white-space: nowrap;
     font-size: 0.95rem;

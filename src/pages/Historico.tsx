@@ -630,7 +630,7 @@ const obterNomeLider = (grupo: BackendGroup) =>
 
         <div className="div-suasdivisoes">
           <h1 className="h1-suasdivisoes">Suas Divisões</h1>
-          <div className="DivServicos">
+          <div className="historico-filtros">
             {categoryButtons.map(({ key, label, icon }) => (
               <button
                 key={key}

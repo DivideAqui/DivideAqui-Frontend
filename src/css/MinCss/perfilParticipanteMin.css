@@ -34,11 +34,19 @@
     }
 }
 
-/* <= 980px: 2 divisões por vez (igual ao TSX) */
-@media (max-width: 980px) {
+/* <= 1100px: 2 divisões por vez (igual ao TSX) */
+@media (max-width: 1100px) {
 
     .participante-divisao-slide {
-        width: 50%;
+        flex-basis: 50%;
+    }
+}
+
+/* <= 720px: 1 divisão por vez (igual ao TSX) */
+@media (max-width: 720px) {
+
+    .participante-divisao-slide {
+        flex-basis: 100%;
     }
 }
 
@@ -199,10 +207,6 @@
     .btn-editar-perfil-participante svg {
         width: 35%;
         height: 35%;
-    }
-
-    .participante-divisao-slide {
-        width: 100%;
     }
 
     .participante-divisoes-carousel-wrapper {

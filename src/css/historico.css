@@ -32,6 +32,9 @@
 .historico-main > .section-tabela-historico {
   width: min(100%, 1200px);
   min-width: 0;
+  /* O Global.css aplica height: 100vh em todo <section>; aqui as seções
+     precisam crescer com o conteúdo para não transbordar sobre a tabela. */
+  height: auto;
 }
 
 /* ====================== 1. VISÃO GERAL ====================== */
@@ -298,28 +301,22 @@
 .h1-suasdivisoes { padding-left: 12px; }
 
 /* Estas são as classes REAIS dos filtros no TSX recebido. */
-.DivServicos {
+.historico-filtros {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Os cinco filtros ficam sempre na mesma linha. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   column-gap: 18px;
   row-gap: 18px;
   width: 100%;
   max-width: 1200px;
   min-width: 0;
-  margin-inline: auto;
+  margin: 0 auto;
+  overflow: visible;
   justify-content: center;
   justify-items: stretch;
 }
 
-/* Quatro filtros na primeira linha; "Outros" centralizado na segunda, como na referência. */
-.DivServicos > button:last-child {
-  grid-column: 2 / span 2;
-  justify-self: center;
-  width: calc((100% - 18px) / 2);
-  max-width: 288px;
-}
-
-.DivServicos > button {
+.historico-filtros > button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -332,7 +329,7 @@
   background: #fff;
   color: var(--hist-azul);
   box-shadow: 0 4px 7px rgba(0, 0, 0, .17);
-  font: 700 clamp(11px, 1vw, 15px) var(--font-texto, 'Montserrat', sans-serif);
+  font: 700 clamp(11px, .98vw, 14px) var(--font-texto, 'Montserrat', sans-serif);
   line-height: 1.25;
   text-align: center;
   cursor: pointer;
@@ -342,11 +339,11 @@
   transition: transform .2s ease, box-shadow .2s ease;
 }
 
-.DivServicos > button svg { flex: 0 0 auto; font-size: 1.23em; }
-.DivServicos > button.is-active,
-.DivServicos > button[aria-pressed='true'] { color: #fff; background: #104ee3; border-color: #5285ff; }
-.DivServicos > button:hover { z-index: 2; transform: translateY(-2px); box-shadow: 0 6px 10px rgba(0, 0, 0, .2); }
-.DivServicos > button:focus-visible { z-index: 3; outline: 3px solid #5285ff; outline-offset: 3px; }
+.historico-filtros > button svg { flex: 0 0 auto; font-size: 1.23em; }
+.historico-filtros > button.is-active,
+.historico-filtros > button[aria-pressed='true'] { color: #fff; background: #104ee3; border-color: #5285ff; }
+.historico-filtros > button:hover { z-index: 2; transform: translateY(-2px); box-shadow: 0 6px 10px rgba(0, 0, 0, .2); }
+.historico-filtros > button:focus-visible { z-index: 3; outline: 3px solid #5285ff; outline-offset: 3px; }
 
 /* ======================== 3. CARTÕES ======================= */
 
@@ -503,7 +500,13 @@
 
 /* ==================== 4. RESUMO FINANCEIRO ================== */
 
-.section-tabela-historico { margin-top: 0; }
+.section-tabela-historico {
+  margin-top: 0;
+  /* Sem a centralização vertical herdada do Global.css, o título e a tabela
+     começam no topo da seção em vez de flutuarem sobre os cartões. */
+  align-items: stretch;
+  justify-content: flex-start;
+}
 .resumo-financeiro {
   display: block;
   width: 100%;
@@ -676,13 +679,13 @@
     text-align: left;
   }
 
-  /* Respiro superior impede que a animação de subida corte o topo dos botões. */
-  .historico-main .div-suasdivisoes > .DivServicos {
+  /* Os cinco filtros ocupam uma única linha, centralizados como na referência. */
+  .historico-main .div-suasdivisoes > .historico-filtros {
     display: grid;
-    width: 80%;
-    max-width: 960px;
+    width: 92%;
+    max-width: 1140px;
     min-width: 0;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     column-gap: 15px;
     row-gap: 15px;
     margin-inline: auto;
@@ -692,7 +695,7 @@
     justify-items: stretch;
   }
 
-  .historico-main .div-suasdivisoes > .DivServicos > button {
+  .historico-main .div-suasdivisoes > .historico-filtros > button {
     width: 100%;
     height: 46px;
     min-height: 46px;
@@ -700,12 +703,6 @@
     max-width: none;
     margin: 0;
     padding: 8px 10px;
-  }
-
-  .historico-main .div-suasdivisoes > .DivServicos > button:last-child {
-    grid-column: 2 / span 2;
-    justify-self: center;
-    width: calc((100% - 15px) / 2);
   }
 }
 
@@ -739,9 +736,9 @@
   .txt-verde { font-size: clamp(31px, 4.8vw, 40px); }
   .txt-infograf3 { font-size: clamp(13px, 2vw, 16px); }
   /* No tablet, a rolagem horizontal permanece, com folga para o hover e o foco. */
-  .DivServicos { display: flex; justify-content: flex-start; justify-items: normal; width: 100%; max-width: 100%; gap: 11px; overflow-x: auto; padding: 10px 8px 15px; margin-inline: 0; scrollbar-width: thin; overscroll-behavior-inline: contain; }
-  .DivServicos > button:last-child { grid-column: auto; justify-self: auto; width: auto; }
-  .DivServicos > button { flex: 0 0 auto; min-width: 135px; min-height: 48px; padding: 9px 14px; font-size: 13px; }
+  .historico-filtros { display: flex; flex-wrap: nowrap; justify-content: flex-start; justify-items: normal; width: 100%; max-width: 100%; gap: 11px; overflow-x: auto; overflow-y: hidden; padding: 10px 8px 15px; margin: 0; scrollbar-width: thin; overscroll-behavior-inline: contain; }
+  .historico-filtros > button:last-child { grid-column: auto; justify-self: auto; width: auto; }
+  .historico-filtros > button { flex: 0 0 auto; min-width: 135px; min-height: 48px; padding: 9px 14px; font-size: 13px; }
   .Sct-suasdivisoes { gap: 50px 14px; }
   .card-divisao, .card-alto { padding-inline: 17px; }
   .card-informacoes h3 { font-size: 19px; }
@@ -862,7 +859,7 @@
   .p-totaldiv, .p-atrasados { font-size: 15px; }
   .num-totaldiv, .num-atrasados { font-size: 29px; }
   .h1-suasdivisoes, .resumo-financeiro { font-size: 23px; }
-  .DivServicos > button { min-width: 120px; font-size: 12px; }
+  .historico-filtros > button { min-width: 120px; font-size: 12px; }
   .card-divisao, .card-alto { min-height: 244px; padding: 86px 14px 53px; }
   .card-icone { left: 14px; width: 74px; border-radius: 17px; }
   .card-cadeado { left: 78px; }
@@ -967,34 +964,34 @@
     font-size: clamp(25px, 3vw, 28px);
     text-align: left;
   }
-  .historico-main .div-suasdivisoes > .DivServicos {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    width: min(92%, 840px);
-    max-width: 840px;
-    gap: 13px 12px;
-    justify-content: center;
-    justify-items: stretch;
-    margin-inline: auto;
-    padding: 9px 0 12px;
-    overflow: visible;
-  }
-  .historico-main .div-suasdivisoes > .DivServicos > button {
-    flex: initial;
+  /* Tablets: os cinco filtros continuam em uma linha, com rolagem lateral. */
+  .historico-main .div-suasdivisoes > .historico-filtros {
+    display: flex;
+    flex-wrap: nowrap;
     width: 100%;
-    min-width: 0;
+    max-width: 100%;
+    gap: 12px;
+    justify-content: flex-start;
+    align-items: stretch;
+    justify-items: normal;
+    margin-inline: 0;
+    padding: 9px 4px 13px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+  .historico-main .div-suasdivisoes > .historico-filtros > button {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 148px;
     max-width: none;
     height: 47px;
     min-height: 47px;
     margin: 0;
-    padding: 7px 7px;
-    font-size: clamp(10px, 1.45vw, 13px);
-    white-space: normal;
-  }
-  .historico-main .div-suasdivisoes > .DivServicos > button:last-child {
-    grid-column: 2 / span 2;
-    justify-self: center;
-    width: calc((100% - 12px) / 2);
+    padding: 7px 14px;
+    font-size: clamp(11px, 1.45vw, 13px);
+    white-space: nowrap;
   }
 
   .Sct-suasdivisoes {
@@ -1031,9 +1028,8 @@
 
 
 /* =========================================================
-   CELULARES (<= 680px): filtros em 2 colunas centralizadas.
-   A disposição segue a referência: 2 + 2 + 1 ("Outros" no centro).
-   Não modifica tablets ou computadores.
+   CELULARES (<= 680px): os filtros seguem em uma única linha,
+   com rolagem lateral quando não couberem na tela.
    ========================================================= */
 @media (max-width: 680px) {
   .historico-main .div-suasdivisoes > .h1-suasdivisoes {
@@ -1043,45 +1039,32 @@
     text-align: center;
   }
 
-  .historico-main .div-suasdivisoes > .DivServicos {
-    --hist-filtro-largura: clamp(124px, 34vw, 156px);
-    display: grid;
-    grid-template-columns: repeat(2, var(--hist-filtro-largura));
-    justify-content: center;
-    justify-items: stretch;
-    column-gap: clamp(16px, 5vw, 25px);
-    row-gap: 12px;
+  .historico-main .div-suasdivisoes > .historico-filtros {
     width: 100%;
     max-width: none;
     margin: 0 auto;
-    padding: 8px 0 12px;
-    overflow: visible;
+    padding: 8px 2px 13px;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
-  .historico-main .div-suasdivisoes > .DivServicos > button {
-    flex: initial;
-    width: 100%;
-    min-width: 0;
+  .historico-main .div-suasdivisoes > .historico-filtros > button {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 132px;
     max-width: none;
-    height: 57px;
-    min-height: 57px;
-    padding: 8px 9px;
+    height: 52px;
+    min-height: 52px;
+    padding: 8px 14px;
     gap: 6px;
     font-size: clamp(12px, 3.25vw, 13.5px);
     line-height: 1.15;
-    white-space: normal;
-    overflow-wrap: normal;
+    white-space: nowrap;
   }
 
-  .historico-main .div-suasdivisoes > .DivServicos > button svg {
+  .historico-main .div-suasdivisoes > .historico-filtros > button svg {
     font-size: 16px;
     flex-shrink: 0;
-  }
-
-  .historico-main .div-suasdivisoes > .DivServicos > button:last-child {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: var(--hist-filtro-largura);
   }
 }
 
@@ -1112,5 +1095,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .container-graficos::before { animation: none; opacity: .65; }
-  .btn-upload, .DivServicos > button, .btn-seta-tabela, .historico-grupo-btn-detalhe, .grafico-barra { transition: none; }
+  .btn-upload, .historico-filtros > button, .btn-seta-tabela, .historico-grupo-btn-detalhe, .grafico-barra { transition: none; }
 }
